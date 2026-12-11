@@ -16,9 +16,17 @@ class Article:
     @classmethod
     def from_dict(cls, data):
         title = data["title"][0]
-        authors = [au["given"] + " " + au["family"] for au in data["author"]]
+        authors = [cls.format_author(au.get("given"), au.get("family")) for au in data["author"]]
 
         return cls(title, data["URL"], data["DOI"], authors)
+
+    @staticmethod
+    def format_author(given, family):
+        if not given:
+            return family
+        if not family:
+            return given
+        return f"{given} {family}"
 
     def to_message(self, char_limit=500):
         author_list = ", ".join(self.authors)
